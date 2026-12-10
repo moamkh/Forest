@@ -6,7 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
@@ -65,13 +66,12 @@ fun TreeArtwork(
 
 @Composable
 private fun rememberMotionTime(reducedMotion: Boolean): Float {
-    val time = produceState(initialValue = 0f, key1 = reducedMotion) {
-        value = 0f
-        if (reducedMotion) return@produceState
-        while (true) {
+    val time = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(reducedMotion) {
+        while (!reducedMotion) {
             delay(42L)
-            value += 0.041666666f
+            time.floatValue += 0.041666666f
         }
     }
-    return time.value
+    return time.floatValue
 }
