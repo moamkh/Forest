@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="still_grove.db" />
+        <include domain="sharedpref" path="." />
+        <!-- Preferences are not included, so account tokens are never uploaded. -->
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="still_grove.db" />
+        <include domain="sharedpref" path="." />
+        <!-- Preferences are not included, so account tokens are never uploaded. -->
+    </device-transfer>
+</data-extraction-rules>

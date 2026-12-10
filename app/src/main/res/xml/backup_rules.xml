@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="database" path="still_grove.db" />
+    <include domain="sharedpref" path="." />
+    <!-- Preferences are not included, so account tokens are never uploaded. -->
+</full-backup-content>

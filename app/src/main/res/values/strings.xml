@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Still Grove</string>
+    <string name="accessibility_service_label">Still Grove app blocking</string>
+    <string name="accessibility_service_description">Detects only the foreground app so Still Grove can enforce your Deep Focus and Time Guard choices. It does not read screen content, messages, or keystrokes.</string>
+</resources>

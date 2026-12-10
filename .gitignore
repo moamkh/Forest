@@ -1,0 +1,12 @@
+.gradle/
+.idea/
+local.properties
+*/build/
+build/
+*.jks
+*.keystore
+keystore.properties
+artifacts/
+.playwright-mcp/
+__pycache__/
+*.pyc
