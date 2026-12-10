@@ -66,6 +66,7 @@ fun TreeArtwork(
 @Composable
 private fun rememberMotionTime(reducedMotion: Boolean): Float {
     val time = produceState(initialValue = 0f, key1 = reducedMotion) {
+        value = 0f
         if (reducedMotion) return@produceState
         while (true) {
             delay(42L)
