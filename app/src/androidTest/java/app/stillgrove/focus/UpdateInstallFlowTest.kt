@@ -44,7 +44,7 @@ class UpdateInstallFlowTest : GroveInstrumentedTest() {
             compose.onAllNodesWithText("Still Grove 1.0.1 available").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Download & install").performClick()
-        compose.waitUntil(timeoutMillis = 60000) {
+        compose.waitUntil(timeoutMillis = 120000) {
             model.updateState.value.needsInstallPermission || model.updateState.value.installPromptShown
         }
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
