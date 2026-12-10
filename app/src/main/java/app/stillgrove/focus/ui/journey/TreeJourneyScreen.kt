@@ -76,7 +76,7 @@ fun TreeJourneyScreen(
             item {
                 GroveCard {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(12.dp)) {
-                        TreeArtwork(next.species, progress, modifier = Modifier.fillMaxWidth().height(180.dp))
+                        TreeArtwork(next.species, 1f, modifier = Modifier.fillMaxWidth().height(180.dp))
                         Text("Level ${next.level} reward", style = MaterialTheme.typography.titleMedium)
                         Text(next.species.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -114,7 +114,7 @@ private fun JourneyRewardRow(reward: JourneyReward, unlocked: Boolean, current: 
                 )
                 Text("${reward.level}", style = MaterialTheme.typography.labelMedium)
             }
-            TreeArtwork(reward.species, if (unlocked) 1f else TreeJourney.progress(totalMinutes, reward), modifier = Modifier.size(72.dp))
+            TreeArtwork(reward.species, 1f, modifier = Modifier.size(72.dp))
             Column(Modifier.weight(1f)) {
                 Text(reward.species.name, style = MaterialTheme.typography.titleMedium)
                 Text("${reward.requiredMinutes} total minutes", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
