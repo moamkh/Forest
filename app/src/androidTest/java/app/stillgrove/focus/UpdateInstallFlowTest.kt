@@ -31,9 +31,9 @@ class UpdateInstallFlowTest : GroveInstrumentedTest() {
         val model = ViewModelProvider(compose.activity)[AppViewModel::class.java]
         model.updateRepository = object : UpdateRepository {
             override suspend fun latestRelease() = AppUpdate(
-                tagName = "v1.0.1",
-                versionName = "1.0.1",
-                title = "Still Grove 1.0.1",
+                tagName = "v99.0.1",
+                versionName = "99.0.1",
+                title = "Still Grove 99.0.1",
                 releaseNotes = "Update pipeline verification release.",
                 apkUrl = "https://github.com/moamkh/Forest/releases/download/v1.0.0/StillGrove-universal.apk",
                 publishedAt = "2026-12-11T00:00:00Z",
@@ -41,7 +41,7 @@ class UpdateInstallFlowTest : GroveInstrumentedTest() {
         }
         compose.runOnUiThread { model.checkForUpdates(manual = true) }
         compose.waitUntil(timeoutMillis = 5000) {
-            compose.onAllNodesWithText("Still Grove 1.0.1 available").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Still Grove 99.0.1 available").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Download & install").performClick()
         compose.waitUntil(timeoutMillis = 120000) {

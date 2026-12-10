@@ -30,6 +30,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import app.stillgrove.focus.blocking.BlockedNotifier
 import app.stillgrove.focus.ui.AppViewModel
 import app.stillgrove.focus.ui.blocking.AppListsScreen
 import app.stillgrove.focus.ui.blocking.TimeGuardScreen
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        BlockedNotifier.dismiss(this)
         model.onResume()
     }
 }

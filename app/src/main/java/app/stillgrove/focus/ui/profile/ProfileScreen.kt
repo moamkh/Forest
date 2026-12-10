@@ -1,6 +1,8 @@
 package app.stillgrove.focus.ui.profile
 
 import android.Manifest
+import android.content.Intent
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import app.stillgrove.focus.blocking.BlockedNotifier
 import app.stillgrove.focus.data.AppSettings
 import app.stillgrove.focus.ui.components.GroveCard
 import app.stillgrove.focus.ui.components.GroveOutlinedButton
@@ -75,6 +78,14 @@ fun ProfileScreen(
         Text("Focus tools", style = MaterialTheme.typography.titleLarge)
         SettingsLink("App allowlist & blocklist", "Control Deep Focus behavior", onOpenApps)
         SettingsLink("Time Guard", "Recurring quiet hours", onOpenTimeGuard)
+        SettingsLink("Blocking alerts", "Enable floating and lock-screen return reminders") {
+            context.startActivity(
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    putExtra(Settings.EXTRA_CHANNEL_ID, BlockedNotifier.CHANNEL_ID)
+                },
+            )
+        }
         SettingsLink("Mindful Space", "Breathing and offline soundscapes", onOpenMindful)
         GroveCard {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

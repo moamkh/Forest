@@ -85,12 +85,26 @@ class BlockedActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        isShowing = true
+        BlockedNotifier.dismiss(this)
+    }
+
+    override fun onPause() {
+        isShowing = false
+        super.onPause()
+    }
+
     private fun returnToFocus() {
+        BlockedNotifier.dismiss(this)
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         finish()
     }
 
     companion object {
+        @Volatile internal var isShowing: Boolean = false
+            private set
         const val EXTRA_PACKAGE = "blocked_package"
         const val EXTRA_SESSION_ID = "session_id"
         const val EXTRA_SCHEDULE = "schedule_label"

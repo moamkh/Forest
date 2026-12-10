@@ -6,9 +6,9 @@ Still Grove is a native Android app for one person: no accounts, ads, subscripti
 
 ## Download
 
-- **[Download Still Grove 1.0.0 — universal APK](https://github.com/moamkh/Forest/releases/download/v1.0.0/StillGrove-universal.apk)**
+- **[Download Still Grove 1.1.0 — universal APK](https://github.com/moamkh/Forest/releases/download/v1.1.0/StillGrove-universal.apk)**
 - **[App website](https://moamkh.github.io/Forest/)**
-- **[Release notes](https://github.com/moamkh/Forest/releases/tag/v1.0.0)**
+- **[Release notes](https://github.com/moamkh/Forest/releases/tag/v1.1.0)**
 
 The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed with the project’s release key and targets Android API 35.
 
@@ -29,6 +29,9 @@ The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed
 ### Deep Focus and Time Guard
 
 - Real Android Accessibility-based app blocking
+- High-priority “Go back to Still Grove” notification with a return action
+- Accessibility overlay fallback for Xiaomi and other phones that suppress background activities
+- Window-state and window-change handling across Android manufacturers
 - Deep Focus blocks everything outside the user’s allowlist
 - Optional blocklist-only mode when Deep Focus is disabled
 - Protected system UI, launchers, calls, emergency functions, and Settings
@@ -123,16 +126,16 @@ keyPassword=YOUR_KEY_PASSWORD
 
 ## Test coverage
 
-- 20 JVM unit tests for timer recovery, schedules, blocking policy, rewards, statistics, journey progress, and catalog geometry
-- 3 on-device Compose tests for focus, navigation, Mindful Space, and curated catalog access
-- Host-driven ADB test that opens Email during a real session and verifies the blocked activity and return-to-focus flow
+- 25 JVM unit tests for timer recovery, schedules, blocking policy and alerts, rewards, statistics, journey progress, updates, and catalog geometry
+- 8 on-device tests for focus, navigation, Mindful Space, the real blocking notification, the real Accessibility blocking service, journey displays, and update flows
+- Host-driven ADB test that opens Messaging during a real session and verifies the blocked activity and return-to-focus flow
 - Release lint, R8, resource shrinking, and RSA v2 signature verification
 
 ## Project structure
 
 ```text
 app/src/main/java/app/stillgrove/focus/
-├── blocking/       # Accessibility service and blocked activity
+├── blocking/       # Accessibility service, overlay fallback, and blocking alerts
 ├── data/           # Room, DataStore, repositories, and export
 ├── domain/         # Catalog, profiles, journey, schedules, and policies
 ├── focus/          # Foreground timer, boot recovery, and reminders
@@ -140,6 +143,10 @@ app/src/main/java/app/stillgrove/focus/
 docs/               # GitHub Pages website
 scripts/            # Real-device ADB verification
 ```
+
+## Release 1.1.0
+
+Adds high-priority return notifications for blocked apps, a cross-device Accessibility overlay fallback, broader Android window-event compatibility, and a direct link to blocking-alert settings. Includes real notification and Accessibility-service device tests.
 
 ## Release 1.0.0
 

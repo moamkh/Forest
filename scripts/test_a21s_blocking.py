@@ -65,16 +65,16 @@ def main():
     adb.click_text("Start growing", scroll=True)
     adb.click_text("Plant for 25 minutes", scroll=True)
     time.sleep(1)
-    adb("shell", "monkey", "-p", "com.android.email", "-c", "android.intent.category.LAUNCHER", "1")
+    adb("shell", "monkey", "-p", "com.android.messaging", "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(2)
     resumed = adb.resumed_activity()
     if "app.stillgrove.focus/.blocking.BlockedActivity" not in resumed:
-        raise AssertionError(f"Email was not blocked; resumed activity is {resumed}")
+        raise AssertionError(f"Messaging was not blocked; resumed activity is {resumed}")
     adb.click_text("Return to my tree")
     resumed = adb.resumed_activity()
     if f"{args.package}/.MainActivity" not in resumed:
         raise AssertionError(f"Could not return to focus; resumed activity is {resumed}")
-    print("PASS: Email was blocked and Return to my tree restored the active session")
+    print("PASS: Messaging was blocked and Return to my tree restored the active session")
 
 
 if __name__ == "__main__":
