@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import app.stillgrove.focus.domain.LeafForm
+import app.stillgrove.focus.domain.MotionStyle
 import app.stillgrove.focus.domain.TreeShape
 import app.stillgrove.focus.domain.TreeSpecies
 import kotlin.math.PI
@@ -175,8 +176,22 @@ internal fun DrawScope.drawOrganicTree(
                 }
                 when (leafForm) {
                     LeafForm.NEEDLE -> drawNeedleFan(center, leaf, eased, foliage)
-                    LeafForm.SCALE -> drawScaleSpray(center, leaf, eased, foliage)
-                    LeafForm.FEATHER -> drawFeatherLeaf(center, leaf, eased, foliage)
+                    LeafForm.SCALE -> drawScaleSpray(
+                        center,
+                        leaf,
+                        eased,
+                        foliage,
+                        wavePhase = if (species.animation?.motionStyle == MotionStyle.SPRAY_RIPPLE) breezePhase else 0f,
+                    )
+                    LeafForm.FEATHER -> drawFeatherLeaf(
+                        center,
+                        leaf,
+                        eased,
+                        foliage,
+                        openness = if (species.animation?.motionStyle == MotionStyle.FOLDING_LEAFLETS) {
+                            0.35f + (sin(breezePhase) + 1f) * 0.325f
+                        } else 1f,
+                    )
                     LeafForm.PALMATE -> drawPalmateLeaf(center, leaf, eased, foliage)
                     LeafForm.HEART -> drawHeartLeaf(center, leaf, eased, foliage)
                     else -> if (species.shape == TreeShape.WILLOW) {
@@ -191,6 +206,7 @@ internal fun DrawScope.drawOrganicTree(
                     if (bloomProgress > 0f) drawFlowerAccent(center, leaf, bloomProgress, accent)
                 }
             }
+            drawSignatureMotion(species, leaves, progress, breezePhase)
         }
     }
 }
@@ -288,8 +304,8 @@ private fun DrawScope.drawHeartLeaf(center: Offset, leaf: TreeLeaf, growth: Floa
     }
 }
 
-private fun DrawScope.drawFeatherLeaf(center: Offset, leaf: TreeLeaf, growth: Float, color: Color) {
-    val width = size.minDimension * leaf.width * growth
+private fun DrawScope.drawFeatherLeaf(center: Offset, leaf: TreeLeaf, growth: Float, color: Color, openness: Float = 1f) {
+    val width = size.minDimension * leaf.width * growth * openness
     val height = size.minDimension * leaf.height * growth
     drawLine(
         color = color.tone(2),
@@ -307,11 +323,11 @@ private fun DrawScope.drawFeatherLeaf(center: Offset, leaf: TreeLeaf, growth: Fl
     }
 }
 
-private fun DrawScope.drawScaleSpray(center: Offset, leaf: TreeLeaf, growth: Float, color: Color) {
+private fun DrawScope.drawScaleSpray(center: Offset, leaf: TreeLeaf, growth: Float, color: Color, wavePhase: Float = 0f) {
     val width = size.minDimension * leaf.width * growth
     val height = size.minDimension * leaf.height * growth
     repeat(4) { index ->
-        val y = center.y + index * height * 0.2f
+        val y = center.y + index * height * 0.2f + sin(wavePhase + index * 0.6f) * height * 0.2f
         val spread = width * (1f - index * 0.13f)
         drawLine(color.tone((leaf.tone + index) % 3), center, Offset(center.x - spread, y), size.minDimension * 0.004f, StrokeCap.Round)
         drawLine(color.tone((leaf.tone + index + 1) % 3), center, Offset(center.x + spread, y), size.minDimension * 0.004f, StrokeCap.Round)

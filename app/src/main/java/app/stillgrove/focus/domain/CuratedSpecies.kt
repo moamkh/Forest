@@ -18,6 +18,7 @@ private fun curated(
     crownWidth: Float = 1f,
     crownHeight: Float = 1f,
     swayDuration: Int = 5200,
+    motion: MotionStyle? = null,
 ): TreeSpecies {
     val index = nextCuratedIndex++
     return TreeSpecies(
@@ -31,6 +32,7 @@ private fun curated(
         shape = shape,
         animation = TreeAnimationProfile(
             leafForm = leafForm,
+            motionStyle = motion ?: defaultMotion(name, leafForm),
             bark = bark,
             accent = accent,
             branchSpread = spread,
@@ -40,6 +42,18 @@ private fun curated(
             swayDuration = swayDuration,
         ),
     )
+}
+
+private fun defaultMotion(name: String, leafForm: LeafForm): MotionStyle = when {
+    name == "Golden Chain Tree" || name == "Golden Rain Tree" || name == "Japanese Snowbell" -> MotionStyle.CASCADING_BLOOM
+    name == "Dove Tree" -> MotionStyle.DOVE_FLUTTER
+    name == "Kentucky Coffee Tree" || name == "Japanese Raisin Tree" -> MotionStyle.CONE_BOUNCE
+    leafForm == LeafForm.PALMATE -> MotionStyle.SPIRAL_LEAVES
+    leafForm == LeafForm.HEART -> MotionStyle.BUD_HEARTBEAT
+    leafForm == LeafForm.FEATHER -> MotionStyle.FOLDING_LEAFLETS
+    leafForm == LeafForm.NEEDLE -> MotionStyle.NEEDLE_CANDLES
+    leafForm == LeafForm.SCALE -> MotionStyle.SPRAY_RIPPLE
+    else -> MotionStyle.PETAL_BURST
 }
 
 val curatedSpecies: List<TreeSpecies> = listOf(

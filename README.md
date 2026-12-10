@@ -19,7 +19,8 @@ The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed
 - Persistent focus timer with foreground-service notification
 - Monotonic timer while the phone is running and wall-clock recovery after reboot
 - Animated seed, root, trunk, branch, and canopy growth
-- Gentle sway, completion halo, and reduced-motion support
+- Signature motion sequences: spiraling leaves, petal bursts, bud pulses, pine candles, cascading blooms, folding leaflets, spray ripples, dove flutters, and bouncing pods
+- Frame-capped ambient motion, completion halo, and reduced-motion support
 - 151 tree species, including 50 curated botanical profiles
 - Distinct crown shapes, bark colors, leaves, flowers, needles, and scale foliage
 - Custom tags and session durations from 5 to 180 minutes

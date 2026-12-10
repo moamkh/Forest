@@ -68,6 +68,17 @@ object TreeCatalog {
             specialEdition = index > 0 && index % 23 == 0,
             seasonal = index > 0 && index % 19 == 0,
             shape = shape,
+            animation = TreeAnimationProfile(
+                leafForm = if (shape == TreeShape.PINE) LeafForm.NEEDLE else LeafForm.BROAD,
+                motionStyle = when {
+                    shape == TreeShape.PINE -> MotionStyle.NEEDLE_CANDLES
+                    shape == TreeShape.BLOSSOM -> MotionStyle.PETAL_BURST
+                    shape == TreeShape.WILLOW -> MotionStyle.CASCADING_BLOOM
+                    index % 3 == 0 -> MotionStyle.SPIRAL_LEAVES
+                    index % 3 == 1 -> MotionStyle.FOLDING_LEAFLETS
+                    else -> MotionStyle.SPRAY_RIPPLE
+                },
+            ),
         )
     }
 
