@@ -266,9 +266,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissUpdate() {
         val update = _updateState.value.available ?: return
+        _updateState.value = _updateState.value.copy(available = null, message = "Update dismissed. You’ll be notified about the next release.")
         viewModelScope.launch {
             container.settings.setDismissedUpdateTag(update.tagName)
-            _updateState.value = _updateState.value.copy(available = null, message = "Update dismissed. You’ll be notified about the next release.")
         }
     }
 

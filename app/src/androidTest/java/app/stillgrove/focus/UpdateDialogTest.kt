@@ -1,6 +1,5 @@
 package app.stillgrove.focus
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -45,6 +44,8 @@ class UpdateDialogTest : GroveInstrumentedTest() {
         compose.onNodeWithText("New animated species, focus tools, and offline improvements.").assertIsDisplayed()
         compose.onNodeWithText("Download & install").assertIsDisplayed()
         compose.onNodeWithText("Maybe later").performClick()
-        compose.onAllNodesWithText("Still Grove 99.0.0 available").assertCountEquals(0)
+        compose.waitUntil(timeoutMillis = 5000) {
+            compose.onAllNodesWithText("Still Grove 99.0.0 available").fetchSemanticsNodes().isEmpty()
+        }
     }
 }

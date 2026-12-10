@@ -45,7 +45,12 @@ class UpdateInstallFlowTest : GroveInstrumentedTest() {
         }
         compose.onNodeWithText("Download & install").performClick()
         compose.waitUntil(timeoutMillis = 120000) {
-            model.updateState.value.needsInstallPermission || model.updateState.value.installPromptShown
+            model.updateState.value.needsInstallPermission ||
+                model.updateState.value.installPromptShown ||
+                (!model.updateState.value.downloading && model.updateState.value.message == "APK download failed")
+        }
+        check(model.updateState.value.needsInstallPermission || model.updateState.value.installPromptShown) {
+            model.updateState.value.message
         }
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         if (model.updateState.value.needsInstallPermission) {
