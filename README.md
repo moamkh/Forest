@@ -65,11 +65,22 @@ The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed
 
 - No account or sign-in
 - No social rooms, friends, leaderboards, ads, analytics, or purchases
-- No `INTERNET` permission in the release manifest
+- `INTERNET` is used only for optional GitHub release checks and APK downloads
+- Optional `REQUEST_INSTALL_PACKAGES` flow for user-approved updates
 - Local Room database and DataStore preferences
 - JSON export and permanent local data deletion
 - Account tokens are never backed up
 - Real-tree pledges are local intentions only; the app never claims an unverified donation
+
+## Dynamic updates
+
+- Checks the public GitHub latest-release endpoint on app startup and once per day
+- Shows the release title and full feature notes in an in-app update dialog
+- “Maybe later” suppresses only that release tag; the next release can prompt again
+- “Download & install” shows APK progress and opens the Android installer
+- Handles Android’s unknown-source permission flow and resumes installation on return
+- Uses HTTPS, the same app signing key, and user confirmation—never silently installs
+- A daily WorkManager check can post release notes as a notification
 
 ## Compatibility
 
@@ -79,7 +90,7 @@ The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed
 | Target Android | API 35 |
 | APK format | Single universal APK |
 | Tested profile | Galaxy A21s, Android 10, 720×1600, 280 dpi, 3 GB RAM |
-| Network requirement | None |
+| Network requirement | Only for update checks and APK downloads |
 | Price | Free, with every feature included |
 
 Android 10 and newer cover phones released in 2020 through current devices. Actual behavior may vary with manufacturer battery and Accessibility settings.

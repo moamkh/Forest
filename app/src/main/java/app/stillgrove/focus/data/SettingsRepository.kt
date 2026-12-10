@@ -44,6 +44,8 @@ class SettingsRepository(private val context: Context) {
         val reminderEnabled = booleanPreferencesKey("reminder_enabled")
         val reminderHour = intPreferencesKey("reminder_hour")
         val selectedTree = stringPreferencesKey("selected_tree")
+        val dismissedUpdateTag = stringPreferencesKey("dismissed_update_tag")
+        val lastUpdateCheck = stringPreferencesKey("last_update_check")
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data.map { p ->
@@ -65,6 +67,8 @@ class SettingsRepository(private val context: Context) {
     }
 
     val selectedTree: Flow<String> = context.settingsDataStore.data.map { it[Keys.selectedTree] ?: "sprout" }
+    val dismissedUpdateTag: Flow<String> = context.settingsDataStore.data.map { it[Keys.dismissedUpdateTag] ?: "" }
+    val lastUpdateCheck: Flow<Long> = context.settingsDataStore.data.map { it[Keys.lastUpdateCheck]?.toLongOrNull() ?: 0L }
 
     suspend fun setOnboardingComplete(value: Boolean) = update { it[Keys.onboarding] = value }
     suspend fun setDeepFocus(value: Boolean) = update { it[Keys.deepFocus] = value }
@@ -80,6 +84,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSelectedTree(value: String) = update { it[Keys.selectedTree] = value }
     suspend fun setReminderEnabled(value: Boolean) = update { it[Keys.reminderEnabled] = value }
     suspend fun setReminderHour(value: Int) = update { it[Keys.reminderHour] = value.coerceIn(0, 23) }
+    suspend fun setDismissedUpdateTag(value: String) = update { it[Keys.dismissedUpdateTag] = value }
+    suspend fun setLastUpdateCheck(value: Long) = update { it[Keys.lastUpdateCheck] = value.toString() }
     suspend fun clearAll() = context.settingsDataStore.edit { it.clear() }
 
     private suspend fun update(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {

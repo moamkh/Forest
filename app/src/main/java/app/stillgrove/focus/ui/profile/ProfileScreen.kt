@@ -51,6 +51,9 @@ fun ProfileScreen(
     onOpenPrivacy: () -> Unit,
     onExport: (android.net.Uri) -> Unit,
     onDeleteAll: () -> Unit,
+    updateMessage: String,
+    updateChecking: Boolean,
+    onCheckUpdates: () -> Unit,
 ) {
     val context = LocalContext.current
     var name by remember(settings.userName) { mutableStateOf(settings.userName) }
@@ -108,11 +111,22 @@ fun ProfileScreen(
             }
         }
         SettingsLink("Real-world impact", "Private planting pledges you can share", onOpenImpact)
+        Text("App updates", style = MaterialTheme.typography.titleLarge)
+        GroveCard {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Stay current with GitHub releases", style = MaterialTheme.typography.titleMedium)
+                Text("Still Grove checks for new public releases once a day. You can also check manually. No analytics or account tracking is used.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                GroveOutlinedButton(if (updateChecking) "Checking…" else "Check for updates", onClick = onCheckUpdates)
+                if (updateMessage.isNotBlank()) {
+                    Text(updateMessage, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
         Text("Privacy & data", style = MaterialTheme.typography.titleLarge)
         GroveCard {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Stored on this device", style = MaterialTheme.typography.titleMedium)
-                Text("Your focus history, tags, app lists, and schedules stay only on this device. Still Grove has no accounts, ads, analytics, or Internet permission. Accessibility never reads screen content.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Your focus history, tags, app lists, and schedules stay only on this device. Still Grove has no accounts, ads, or analytics. Internet access is used only for optional GitHub update checks and APK downloads. Accessibility never reads screen content.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 GroveOutlinedButton("Export my data as JSON", onClick = { exportLauncher.launch("still-grove-export.json") })
                 GroveOutlinedButton("Read privacy details", onClick = onOpenPrivacy)
                 TextButton(onClick = { showDelete = true }) { Text("Delete all local data", color = MaterialTheme.colorScheme.error) }

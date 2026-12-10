@@ -2,6 +2,11 @@ package app.stillgrove.focus.ui
 
 import android.app.Application
 import android.net.Uri
+import app.stillgrove.focus.BuildConfig
+import app.stillgrove.focus.data.AppUpdate
+import app.stillgrove.focus.data.ReleaseVersion
+import app.stillgrove.focus.data.UpdateRepository
+import java.io.File
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.stillgrove.focus.AppContainer
@@ -18,11 +23,14 @@ import app.stillgrove.focus.focus.FocusService
 import app.stillgrove.focus.focus.ReminderScheduler
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,6 +47,17 @@ data class AppUiState(
     val selectedTree: String = "sprout",
     val mindfulSessions: List<MindfulSessionEntity> = emptyList(),
     val redemptions: List<RedemptionEntity> = emptyList(),
+)
+
+data class UpdateUiState(
+    val checking: Boolean = false,
+    val available: AppUpdate? = null,
+    val message: String = "",
+    val downloading: Boolean = false,
+    val progress: Int? = null,
+    val downloadedFile: File? = null,
+    val needsInstallPermission: Boolean = false,
+    val installPromptShown: Boolean = false,
 )
 
 private data class CoreSnapshot(
@@ -62,6 +81,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = container.repository
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val events = _events.asSharedFlow()
+    private val _updateState = MutableStateFlow(UpdateUiState())
+    val updateState: StateFlow<UpdateUiState> = _updateState
+    internal var updateRepository: UpdateRepository = container.updateRepository
+
+    init {
+        checkForUpdates()
+    }
 
     private val core = combine(
         container.settings.settings,
@@ -204,6 +230,101 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         container.settings.clearAll()
         repository.initialize()
         _events.emit("All local data deleted")
+    }
+
+    fun checkForUpdates(manual: Boolean = false) {
+        if (_updateState.value.checking) return
+        viewModelScope.launch {
+            _updateState.value = _updateState.value.copy(checking = true, message = if (manual) "Checking GitHub releases…" else "")
+            try {
+                val lastCheck = container.settings.lastUpdateCheck.first()
+                if (!manual && System.currentTimeMillis() - lastCheck < 86_400_000L) {
+                    return@launch
+                }
+                val update = updateRepository.latestRelease()
+                container.settings.setLastUpdateCheck(System.currentTimeMillis())
+                val dismissedTag = container.settings.dismissedUpdateTag.first()
+                if (ReleaseVersion.isNewer(update.tagName, BuildConfig.VERSION_NAME) &&
+                    (manual || dismissedTag != update.tagName)
+                ) {
+                    _updateState.value = _updateState.value.copy(available = update, message = "Update available")
+                } else {
+                    _updateState.value = _updateState.value.copy(
+                        available = null,
+                        message = if (manual) "You’re up to date." else "",
+                    )
+                }
+            } catch (error: Exception) {
+                if (manual) {
+                    _updateState.value = _updateState.value.copy(message = error.message ?: "Could not check for updates")
+                }
+            } finally {
+                _updateState.value = _updateState.value.copy(checking = false)
+            }
+        }
+    }
+
+    fun dismissUpdate() {
+        val update = _updateState.value.available ?: return
+        viewModelScope.launch {
+            container.settings.setDismissedUpdateTag(update.tagName)
+            _updateState.value = _updateState.value.copy(available = null, message = "Update dismissed. You’ll be notified about the next release.")
+        }
+    }
+
+    fun downloadAndInstall() {
+        val update = _updateState.value.available ?: return
+        if (_updateState.value.downloading) return
+        viewModelScope.launch {
+            _updateState.value = _updateState.value.copy(downloading = true, message = "Downloading update…", progress = null)
+            try {
+                val id = container.updateDownloads.enqueue(update)
+                var complete = false
+                while (!complete) {
+                    val status = container.updateDownloads.status(id, update)
+                    _updateState.value = _updateState.value.copy(progress = status.progress)
+                    when {
+                        status.failed -> error("APK download failed")
+                        status.completed && status.file != null -> {
+                            val needsPermission = container.updateDownloads.needsInstallPermission()
+                            _updateState.value = _updateState.value.copy(
+                                downloading = false,
+                                downloadedFile = status.file,
+                                needsInstallPermission = needsPermission,
+                                message = if (needsPermission) "Allow installation to finish the update" else "Opening the Android installer…",
+                            )
+                            if (!needsPermission) installDownloadedUpdate()
+                            complete = true
+                        }
+                        else -> delay(500)
+                    }
+                }
+            } catch (error: Exception) {
+                _updateState.value = _updateState.value.copy(downloading = false, message = error.message ?: "Download failed")
+            }
+        }
+    }
+
+    fun openInstallSettings() {
+        container.updateDownloads.openInstallSettings()
+    }
+
+    fun onResume() {
+        _updateState.value.downloadedFile ?: return
+        if (_updateState.value.installPromptShown) return
+        if (container.updateDownloads.needsInstallPermission()) {
+            _updateState.value = _updateState.value.copy(installPromptShown = true)
+            openInstallSettings()
+        } else {
+            installDownloadedUpdate()
+        }
+    }
+
+    private fun installDownloadedUpdate() {
+        val file = _updateState.value.downloadedFile ?: return
+        if (_updateState.value.installPromptShown) return
+        _updateState.value = _updateState.value.copy(installPromptShown = true, available = null, message = "Android installer opened")
+        container.updateDownloads.install(file)
     }
 
     private fun launch(block: suspend () -> Unit) {

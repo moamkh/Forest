@@ -45,17 +45,26 @@ import app.stillgrove.focus.ui.profile.ProfileScreen
 import app.stillgrove.focus.ui.profile.WalletScreen
 import app.stillgrove.focus.ui.stats.StatsScreen
 import app.stillgrove.focus.ui.theme.StillGroveTheme
+import app.stillgrove.focus.ui.update.UpdateDialog
 
 class MainActivity : ComponentActivity() {
+    private val model: AppViewModel by lazy { androidx.lifecycle.ViewModelProvider(this)[AppViewModel::class.java] }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.getBooleanExtra("check_updates", false)) model.checkForUpdates(manual = true)
         setContent {
-            val model: AppViewModel = viewModel()
+            val model = this.model
             val state by model.state.collectAsStateWithLifecycle()
             StillGroveTheme(darkTheme = state.settings.darkTheme) {
                 if (state.settings.onboardingComplete) StillGroveRoot(model) else OnboardingScreen(model::completeOnboarding)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        model.onResume()
     }
 }
 
@@ -72,6 +81,7 @@ private val tabs = listOf(
 private fun StillGroveRoot(model: AppViewModel) {
     val navController = rememberNavController()
     val state by model.state.collectAsStateWithLifecycle()
+    val updateState by model.updateState.collectAsStateWithLifecycle()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val snackbar = remember { SnackbarHostState() }
@@ -129,6 +139,9 @@ private fun StillGroveRoot(model: AppViewModel) {
                     onOpenPrivacy = { navController.navigate("privacy") },
                     onExport = model::exportData,
                     onDeleteAll = model::deleteAllData,
+                    updateMessage = updateState.message,
+                    updateChecking = updateState.checking,
+                    onCheckUpdates = { model.checkForUpdates(manual = true) },
                 )
             }
             composable("apps") { AppListsScreen(state.settings, model::setAllowlist, model::setBlockedPackages, model::setDeepFocus, navController::popBackStack) }
@@ -139,5 +152,11 @@ private fun StillGroveRoot(model: AppViewModel) {
             composable("wallet") { WalletScreen(state.balance, state.walletEntries, navController::popBackStack) }
             composable("privacy") { PrivacyScreen(navController::popBackStack) }
         }
+        UpdateDialog(
+            state = updateState,
+            onMaybeLater = model::dismissUpdate,
+            onDownloadAndInstall = model::downloadAndInstall,
+            onOpenInstallSettings = model::openInstallSettings,
+        )
     }
 }

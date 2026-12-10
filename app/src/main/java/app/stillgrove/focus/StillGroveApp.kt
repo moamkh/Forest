@@ -5,10 +5,14 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import app.stillgrove.focus.focus.FocusService
 import app.stillgrove.focus.focus.ReminderScheduler
+import app.stillgrove.focus.focus.UpdateCheckWorker
+import androidx.work.Configuration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
-class StillGroveApp : Application() {
+class StillGroveApp : Application(), Configuration.Provider {
+    override val workManagerConfiguration: Configuration = Configuration.Builder().build()
+
     lateinit var container: AppContainer
         private set
 
@@ -30,10 +34,18 @@ class StillGroveApp : Application() {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "Focus completion and planting reminders" },
         )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                UpdateCheckWorker.UPDATE_CHANNEL,
+                "App updates",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "New Still Grove releases and their features" },
+        )
         runBlocking {
             container.repository.initialize()
             val settings = container.settings.settings.first()
             if (settings.reminderEnabled) ReminderScheduler.schedule(this@StillGroveApp, settings.reminderHour)
+            UpdateCheckWorker.schedule(this@StillGroveApp)
         }
     }
 }

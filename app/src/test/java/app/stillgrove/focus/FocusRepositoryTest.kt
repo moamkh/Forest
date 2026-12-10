@@ -3,6 +3,7 @@ package app.stillgrove.focus
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.testing.WorkManagerTestInitHelper
 import app.stillgrove.focus.data.FocusRepository
 import app.stillgrove.focus.data.SettingsRepository
 import app.stillgrove.focus.data.local.SessionStatus
@@ -26,6 +27,7 @@ class FocusRepositoryTest {
     @Before
     fun setup() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
         db = Room.inMemoryDatabaseBuilder(context, StillGroveDatabase::class.java).build()
         settings = SettingsRepository(context)
         settings.clearAll()
