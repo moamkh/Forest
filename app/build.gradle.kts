@@ -16,8 +16,8 @@ android {
         applicationId = "app.stillgrove.focus"
         minSdk = 29
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.1.1"
+        versionCode = 11
+        versionName = "1.1.2"
         testInstrumentationRunner = "app.stillgrove.focus.StillGroveTestRunner"
         vectorDrawables.useSupportLibrary = true
     }

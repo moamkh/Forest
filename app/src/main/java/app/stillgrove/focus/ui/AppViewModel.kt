@@ -2,6 +2,7 @@ package app.stillgrove.focus.ui
 
 import android.app.Application
 import android.net.Uri
+import android.util.Log
 import app.stillgrove.focus.BuildConfig
 import app.stillgrove.focus.data.AppUpdate
 import app.stillgrove.focus.data.ReleaseVersion
@@ -255,6 +256,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             } catch (error: Exception) {
+                Log.w("UpdateCheck", "Release check failed", error)
                 if (manual) {
                     _updateState.value = _updateState.value.copy(message = error.message ?: "Could not check for updates")
                 }

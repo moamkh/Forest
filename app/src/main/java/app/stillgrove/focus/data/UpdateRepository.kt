@@ -3,6 +3,8 @@ package app.stillgrove.focus.data
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 data class AppUpdate(
@@ -41,11 +43,11 @@ class GitHubUpdateRepository(
         URL(url).openConnection() as HttpURLConnection
     },
 ) : UpdateRepository {
-    override suspend fun latestRelease(): AppUpdate {
+    override suspend fun latestRelease(): AppUpdate = withContext(Dispatchers.IO) {
         var lastNetworkError: IOException? = null
         for (releaseUrl in releaseUrls) {
             try {
-                return fetchRelease(releaseUrl)
+                return@withContext fetchRelease(releaseUrl)
             } catch (error: IOException) {
                 lastNetworkError = error
             }
