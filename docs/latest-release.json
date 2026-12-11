@@ -1,8 +1,8 @@
 {
   "tag_name": "v1.1.2",
   "name": "Still Grove 1.1.2",
-  "body": "Reliable update checks on a background thread, a GitHub Pages fallback for metadata and APK downloads, clearer connection errors, and automatic release mirroring.",
-  "published_at": "2026-12-11T00:15:26Z",
+  "body": "Still Grove 1.1.2 fixes failed update checks on phones and restricted networks.\n\n### What's fixed\n- Release requests now run on a background thread instead of Android\u2019s main thread.\n- If the GitHub API is unavailable, the app checks its GitHub Pages release mirror.\n- The universal APK can also download directly from GitHub Pages.\n- Connection and GitHub HTTP errors both use the fallback.\n- Failed checks now include diagnostic logging for support.\n\n### Verification\n- 26 JVM unit tests passed.\n- All 8 on-device tests passed on the A21s emulator.\n- A real manual update check completed with **You\u2019re up to date**.\n- The mirrored APK download and Android installer flow passed.\n- Release lint and APK signature verification passed.\n\nThe universal APK supports Android 10 and newer on arm64-v8a, armeabi-v7a, x86, and x86_64. All features remain free and private.\n\nMirror APK: https://moamkh.github.io/Forest/StillGrove-universal.apk\n\nAPK SHA-256: `7ce35f9c9c0f65e4dc8b1f4c5925e2c1f43bca8e486a50e8ee207bc9040f0350`",
+  "published_at": "2026-12-11T00:22:57Z",
   "assets": [
     {
       "name": "StillGrove-universal.apk",
