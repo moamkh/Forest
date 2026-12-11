@@ -6,9 +6,10 @@ Still Grove is a native Android app for one person: no accounts, ads, subscripti
 
 ## Download
 
-- **[Download Still Grove 1.1.0 — universal APK](https://github.com/moamkh/Forest/releases/download/v1.1.0/StillGrove-universal.apk)**
+- **[Download Still Grove 1.1.1 — universal APK](https://github.com/moamkh/Forest/releases/download/v1.1.1/StillGrove-universal.apk)**
+- **[Mirror download](https://moamkh.github.io/Forest/StillGrove-universal.apk)** if GitHub is unreachable
 - **[App website](https://moamkh.github.io/Forest/)**
-- **[Release notes](https://github.com/moamkh/Forest/releases/tag/v1.1.0)**
+- **[Release notes](https://github.com/moamkh/Forest/releases/tag/v1.1.1)**
 
 The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed with the project’s release key and targets Android API 35.
 
@@ -78,6 +79,8 @@ The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed
 ## Dynamic updates
 
 - Checks the public GitHub latest-release endpoint on app startup and once per day
+- Falls back to GitHub Pages for release metadata and APK downloads when the API cannot be reached
+- A release workflow automatically refreshes the metadata and universal APK mirror
 - Shows the release title and full feature notes in an in-app update dialog
 - “Maybe later” suppresses only that release tag; the next release can prompt again
 - “Download & install” shows APK progress and opens the Android installer
@@ -126,7 +129,7 @@ keyPassword=YOUR_KEY_PASSWORD
 
 ## Test coverage
 
-- 25 JVM unit tests for timer recovery, schedules, blocking policy and alerts, rewards, statistics, journey progress, updates, and catalog geometry
+- 26 JVM unit tests for timer recovery, schedules, blocking policy and alerts, rewards, statistics, journey progress, update fallbacks, and catalog geometry
 - 8 on-device tests for focus, navigation, Mindful Space, the real blocking notification, the real Accessibility blocking service, journey displays, and update flows
 - Host-driven ADB test that opens Messaging during a real session and verifies the blocked activity and return-to-focus flow
 - Release lint, R8, resource shrinking, and RSA v2 signature verification
@@ -143,6 +146,10 @@ app/src/main/java/app/stillgrove/focus/
 docs/               # GitHub Pages website
 scripts/            # Real-device ADB verification
 ```
+
+## Release 1.1.1
+
+Adds a GitHub Pages fallback for release checks and APK downloads, clearer connection errors, and an automated release-mirroring workflow. This helps phones and networks that cannot reach GitHub's API directly.
 
 ## Release 1.1.0
 

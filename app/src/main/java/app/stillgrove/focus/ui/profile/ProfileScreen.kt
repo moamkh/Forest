@@ -126,7 +126,7 @@ fun ProfileScreen(
         GroveCard {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Stay current with GitHub releases", style = MaterialTheme.typography.titleMedium)
-                Text("Still Grove checks for new public releases once a day. You can also check manually. No analytics or account tracking is used.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Still Grove checks GitHub releases once a day and uses its GitHub Pages mirror when the API is unavailable. No analytics or account tracking is used.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 GroveOutlinedButton(if (updateChecking) "Checking…" else "Check for updates", onClick = onCheckUpdates)
                 if (updateMessage.isNotBlank()) {
                     Text(updateMessage, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)

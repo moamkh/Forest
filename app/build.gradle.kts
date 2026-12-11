@@ -4,7 +4,6 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    // Offline-only build; no networking or serialization plugins are required.
     id("com.google.devtools.ksp")
 }
 
@@ -17,8 +16,8 @@ android {
         applicationId = "app.stillgrove.focus"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.1.0"
+        versionCode = 10
+        versionName = "1.1.1"
         testInstrumentationRunner = "app.stillgrove.focus.StillGroveTestRunner"
         vectorDrawables.useSupportLibrary = true
     }
@@ -83,7 +82,6 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
-    // All content is local; no billing or network client libraries are included.
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")

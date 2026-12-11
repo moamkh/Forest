@@ -1,0 +1,12 @@
+{
+  "tag_name": "v1.1.1",
+  "name": "Still Grove 1.1.1",
+  "body": "More reliable update checks and downloads with a GitHub Pages fallback, clearer connection errors, and automatic release mirroring.",
+  "published_at": "2026-12-10T23:52:00Z",
+  "assets": [
+    {
+      "name": "StillGrove-universal.apk",
+      "browser_download_url": "https://moamkh.github.io/Forest/StillGrove-universal.apk"
+    }
+  ]
+}

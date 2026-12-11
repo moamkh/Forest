@@ -1,5 +1,6 @@
 package app.stillgrove.focus.data
 
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
@@ -34,9 +35,29 @@ object ReleaseVersion {
         Regex("\\d+").findAll(value).mapNotNull { it.value.toIntOrNull() }.toList()
 }
 
-class GitHubUpdateRepository : UpdateRepository {
+class GitHubUpdateRepository(
+    private val releaseUrls: List<String> = RELEASE_URLS,
+    private val connectionFactory: (String) -> HttpURLConnection = { url ->
+        URL(url).openConnection() as HttpURLConnection
+    },
+) : UpdateRepository {
     override suspend fun latestRelease(): AppUpdate {
-        val connection = URL(RELEASE_URL).openConnection() as HttpURLConnection
+        var lastNetworkError: IOException? = null
+        for (releaseUrl in releaseUrls) {
+            try {
+                return fetchRelease(releaseUrl)
+            } catch (error: IOException) {
+                lastNetworkError = error
+            }
+        }
+        throw IOException(
+            "Could not reach GitHub. Check your internet connection or VPN and try again.",
+            lastNetworkError,
+        )
+    }
+
+    private fun fetchRelease(releaseUrl: String): AppUpdate {
+        val connection = connectionFactory(releaseUrl)
         return try {
             connection.requestMethod = "GET"
             connection.connectTimeout = 15_000
@@ -45,7 +66,7 @@ class GitHubUpdateRepository : UpdateRepository {
             connection.setRequestProperty("User-Agent", "StillGrove-Android")
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                error("GitHub returned HTTP ${connection.responseCode}")
+                throw IOException("GitHub returned HTTP ${connection.responseCode}")
             }
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             parseRelease(body)
@@ -55,7 +76,12 @@ class GitHubUpdateRepository : UpdateRepository {
     }
 
     companion object {
-        private const val RELEASE_URL = "https://api.github.com/repos/moamkh/Forest/releases/latest"
+        const val PAGES_RELEASE_URL = "https://moamkh.github.io/Forest/latest-release.json"
+        const val PAGES_APK_URL = "https://moamkh.github.io/Forest/StillGrove-universal.apk"
+        private val RELEASE_URLS = listOf(
+            "https://api.github.com/repos/moamkh/Forest/releases/latest",
+            PAGES_RELEASE_URL,
+        )
 
         fun parseRelease(body: String): AppUpdate {
             val release = JSONObject(body)
@@ -70,7 +96,9 @@ class GitHubUpdateRepository : UpdateRepository {
                 }
             }
             requireNotNull(apkUrl) { "The latest release has no universal APK" }
-            require(apkUrl.startsWith("https://github.com/")) { "Unexpected APK download host" }
+            require(
+                apkUrl.startsWith("https://github.com/moamkh/Forest/releases/download/") || apkUrl == PAGES_APK_URL,
+            ) { "Unexpected APK download host" }
             return AppUpdate(
                 tagName = tag,
                 versionName = tag.removePrefix("v"),

@@ -1,6 +1,9 @@
 package app.stillgrove.focus
 
 import app.stillgrove.focus.data.GitHubUpdateRepository
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.runBlocking
 import app.stillgrove.focus.data.ReleaseVersion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,5 +52,36 @@ class UpdateRepositoryTest {
         assertEquals("1.0.1", update.versionName)
         assertEquals("New focus tools and animated trees", update.releaseNotes)
         assertTrue(update.apkUrl.endsWith("StillGrove-universal.apk"))
+    }
+
+    @Test
+    fun pagesMirrorIsUsedWhenGitHubApiIsUnavailable() {
+        val mirrorBody = """
+            {
+              "tag_name": "v1.1.1",
+              "name": "Still Grove 1.1.1",
+              "body": "Reliable update mirror",
+              "published_at": "2026-12-11T00:00:00Z",
+              "assets": [{
+                "name": "StillGrove-universal.apk",
+                "browser_download_url": "${GitHubUpdateRepository.PAGES_APK_URL}"
+              }]
+            }
+        """.trimIndent()
+        val update = runBlocking {
+            GitHubUpdateRepository(listOf("primary", "mirror")) { url ->
+                FakeConnection(if (url == "primary") null else mirrorBody)
+            }.latestRelease()
+        }
+        assertEquals("v1.1.1", update.tagName)
+        assertEquals(GitHubUpdateRepository.PAGES_APK_URL, update.apkUrl)
+    }
+
+    private class FakeConnection(private val body: String?) : HttpURLConnection(URL("https://example.test")) {
+        override fun getResponseCode(): Int = if (body == null) 503 else 200
+        override fun getInputStream() = body.orEmpty().byteInputStream()
+        override fun disconnect() = Unit
+        override fun usingProxy(): Boolean = false
+        override fun connect() = Unit
     }
 }

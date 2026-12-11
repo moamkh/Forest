@@ -35,7 +35,7 @@ class UpdateInstallFlowTest : GroveInstrumentedTest() {
                 versionName = "99.0.1",
                 title = "Still Grove 99.0.1",
                 releaseNotes = "Update pipeline verification release.",
-                apkUrl = "https://github.com/moamkh/Forest/releases/download/v1.0.0/StillGrove-universal.apk",
+                apkUrl = "https://moamkh.github.io/Forest/StillGrove-universal.apk",
                 publishedAt = "2026-12-11T00:00:00Z",
             )
         }
