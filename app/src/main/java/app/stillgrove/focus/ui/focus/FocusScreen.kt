@@ -37,6 +37,7 @@ import app.stillgrove.focus.data.AppSettings
 import app.stillgrove.focus.data.local.FocusSessionEntity
 import app.stillgrove.focus.domain.SessionClock
 import app.stillgrove.focus.domain.TreeCatalog
+import app.stillgrove.focus.domain.treeOrigin
 import app.stillgrove.focus.ui.components.GroveButton
 import app.stillgrove.focus.ui.components.GroveCard
 import app.stillgrove.focus.ui.components.GroveOutlinedButton
@@ -106,6 +107,7 @@ private fun FocusSetupScreen(
         TreeArtwork(species = species, progress = 0.82f, reducedMotion = settings.reducedMotion, modifier = Modifier.fillMaxWidth().height(210.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Text(species.name, style = MaterialTheme.typography.titleLarge)
+            Text(treeOrigin(species), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             TextButton(onClick = onOpenGrove) { Text("Choose another tree") }
         }
         GroveCard {

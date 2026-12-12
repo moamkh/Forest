@@ -2,7 +2,7 @@ package app.stillgrove.focus.domain
 
 import androidx.compose.ui.graphics.Color
 
-enum class LeafForm { BROAD, PALMATE, NEEDLE, SCALE, FEATHER, HEART, BLOOM }
+enum class LeafForm { BROAD, PALMATE, NEEDLE, SCALE, FEATHER, HEART, BLOOM, FAN, LOBED }
 enum class MotionStyle {
     SPIRAL_LEAVES,
     PETAL_BURST,

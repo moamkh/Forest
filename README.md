@@ -6,10 +6,10 @@ Still Grove is a native Android app for one person: no accounts, ads, subscripti
 
 ## Download
 
-- **[Download Still Grove 1.1.2 — universal APK](https://github.com/moamkh/Forest/releases/download/v1.1.2/StillGrove-universal.apk)**
+- **[Download Still Grove 1.2.0 — universal APK](https://github.com/moamkh/Forest/releases/download/v1.2.0/StillGrove-universal.apk)**
 - **[Mirror download](https://moamkh.github.io/Forest/StillGrove-universal.apk)** if GitHub is unreachable
 - **[App website](https://moamkh.github.io/Forest/)**
-- **[Release notes](https://github.com/moamkh/Forest/releases/tag/v1.1.2)**
+- **[Release notes](https://github.com/moamkh/Forest/releases/tag/v1.2.0)**
 
 The universal APK supports **Android 10 (API 29, 2020) and newer**. It is signed with the project’s release key and targets Android API 35.
 

@@ -117,11 +117,11 @@ private fun StillGroveRoot(model: AppViewModel) {
                 FocusScreen(state.activeSession, state.settings, state.selectedTree, state.balance, model::startFocus, model::abandonFocus, model::setDeepFocus, { navController.navigate("grove") }, { navController.navigate("mindful") }, model::addTag)
             }
             composable("grove") {
-                GroveScreen(state.plantedTrees, state.ownedSpecies, state.selectedTree, state.balance, model::selectTree, model::unlockTree, { navController.navigate("achievements") })
+                GroveScreen(state.plantedTrees, state.ownedSpecies, state.selectedTree, state.balance, model::selectTree, model::unlockTree, { navController.navigate("achievements") }, reducedMotion = state.settings.reducedMotion)
             }
             composable("journey") { TreeJourneyScreen(state.sessions, state.ownedSpecies, { navController.navigate("species") }) }
-            composable("species") { GroveScreen(state.plantedTrees, state.ownedSpecies, state.selectedTree, state.balance, model::selectTree, model::unlockTree, { navController.navigate("achievements") }, initialShowCollection = false) }
-            composable("stats") { StatsScreen(state.sessions, state.plantedTrees) }
+            composable("species") { GroveScreen(state.plantedTrees, state.ownedSpecies, state.selectedTree, state.balance, model::selectTree, model::unlockTree, { navController.navigate("achievements") }, initialShowCollection = false, reducedMotion = state.settings.reducedMotion) }
+            composable("stats") { StatsScreen(state.sessions, state.plantedTrees, state.settings.reducedMotion) }
             composable("profile") {
                 ProfileScreen(
                     settings = state.settings,

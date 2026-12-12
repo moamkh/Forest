@@ -1,12 +1,36 @@
 package app.stillgrove.focus
 
 import app.stillgrove.focus.domain.curatedSpecies
+import app.stillgrove.focus.domain.TreeCatalog
+import app.stillgrove.focus.domain.treeOrigin
 import app.stillgrove.focus.ui.components.buildTreeBranches
 import app.stillgrove.focus.ui.components.buildTreeLeaves
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class TreeAnimationProfilesTest {
+    @Test
+    fun everySpeciesHasAnIllustratedGrowthSheet() {
+        TreeCatalog.species.forEach { species ->
+            val sheet = File("src/main/assets/trees/${species.id}.webp")
+            assertTrue("Missing growth artwork for ${species.name}", sheet.isFile && sheet.length() > 12)
+            val header = sheet.inputStream().use { it.readNBytes(12) }
+            assertTrue(species.name, String(header, 0, 4, Charsets.US_ASCII) == "RIFF" && String(header, 8, 4, Charsets.US_ASCII) == "WEBP")
+        }
+    }
+    @Test
+    fun allCatalogTreesHaveUsableGeometryAndOriginHints() {
+        TreeCatalog.species.forEach { species ->
+            val branches = buildTreeBranches(species)
+            val leaves = buildTreeLeaves(species, branches)
+            assertTrue(species.name, branches.isNotEmpty() && leaves.isNotEmpty())
+            assertTrue(species.name, branches.all { it.end.x.isFinite() && it.end.y.isFinite() && it.order in 0f..1f })
+            assertTrue(species.name, leaves.all { it.center.x.isFinite() && it.center.y.isFinite() && it.order in 0f..1f })
+            assertTrue(species.name, !treeOrigin(species).contains("can refer to several species"))
+        }
+    }
+
     @Test
     fun everyCuratedTreeHasFiniteBranchesAndLeaves() {
         curatedSpecies.forEach { species ->
